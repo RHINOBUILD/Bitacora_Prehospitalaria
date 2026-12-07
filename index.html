@@ -38,7 +38,7 @@ button:disabled{opacity:.4}
     <label>Fecha<input id="fecha" type="date" required></label>
     <label>Sede<select id="sede" required></select></label>
   </div>
-  <label>Convenio (hotel)<select id="consultorio" required></select></label>
+  <label>Convenio<input id="consultorio" required></label>
   <label>Médico de guardia<input id="medico" required></label>
 </section>
 <section>
@@ -69,7 +69,7 @@ button:disabled{opacity:.4}
 <script>
 // PEGA AQUÍ la URL /exec de tu aplicación web de Apps Script
 const API = 'https://script.google.com/macros/s/AKfycbxp8pHxySwbJXBk5_B1-eg4lFnI4qwWVJZwVnd_UVrJDObXN48-1SqbbqpC1mm1HTw-IA/exec';
-const SEDES = {'Cancún':['Casa Maya','Paradisus Cancún'],'Playa del Carmen':['Paradisus Playa del Carmen'],'Cozumel':['Zel Cozumel','Allegro Cozumel','Occidental Cozumel']};
+const SEDES = ['Cancún','Playa del Carmen','Cozumel','Nayarit','Puerto Vallarta','Cabo San Lucas','San José del Cabo','Loreto'];
 const CAMPOS = ['creo','fecha','sede','consultorio','medico','ocupacion','llegadas','colaboradores','huespedes','eventos','diasEvento','comentarios'];
 const $ = id => document.getElementById(id);
 let id, archivo = null;
@@ -78,7 +78,6 @@ function hoy(){const d=new Date();return new Date(d-d.getTimezoneOffset()*60000)
 function cambio(){archivo=null;$('compartir').disabled=true}
 
 function opciones(sel,lista){sel.replaceChildren(new Option('Selecciona…',''),...lista.map(x=>new Option(x,x)))}
-function convenios(){opciones($('consultorio'),SEDES[$('sede').value]||[])}
 function agregar(puesto=''){
   const d=document.createElement('div');d.className='visita';
   d.innerHTML='<label>Nombre<input class="nombre"></label><div class="dos"><label>Puesto<input class="puesto"></label><label>Hora<input class="hora" type="time"></label></div><label class="check"><input type="checkbox" class="visitado">Visitado</label>';
@@ -86,8 +85,8 @@ function agregar(puesto=''){
   $('visitas').appendChild(d);
 }
 function nuevo(){
-  opciones($('sede'),Object.keys(SEDES));convenios();
-  ['medico','ocupacion','llegadas','colaboradores','huespedes','eventos','diasEvento','comentarios'].forEach(c=>$(c).value='');
+  opciones($('sede'),SEDES);
+  ['consultorio','medico','ocupacion','llegadas','colaboradores','huespedes','eventos','diasEvento','comentarios'].forEach(c=>$(c).value='');
   $('fecha').value=hoy();$('visitas').innerHTML='';
   ['Gerente de Operaciones','Jefe de Concierge','Gerente de Seguridad'].forEach(agregar);
   id=Date.now()+'-'+Math.random().toString(36).slice(2,8);
@@ -128,7 +127,6 @@ function crearPdf(d){
   return doc;
 }
 $('f').addEventListener('input',cambio);
-$('sede').onchange=()=>{convenios();cambio()};
 $('agregar').onclick=()=>{agregar();cambio()};
 $('nuevo').onclick=()=>{if(archivo||confirm('Se borrará lo que no hayas guardado. ¿Continuar?'))nuevo()};
 $('f').onsubmit=async e=>{
